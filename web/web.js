@@ -393,7 +393,43 @@ async function renderEvev() {
   out.innerHTML = h + '</div>';
 }
 
+async function renderAyna() {
+  const out = $('#golluOut');
+  if (!S.ayna) {
+    out.innerHTML = '<div class="empty">Ayna fikstürler yükleniyor…</div>';
+    try {
+      const r = await fetch('data/ayna.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      S.ayna = await r.json();
+    } catch (e) { out.innerHTML = '<div class="empty">Yüklenemedi: ' + esc(e.message || e) + '</div>'; return; }
+  }
+  const j = S.ayna, today = addDays(0);
+  const list = (j.matches || []).filter((m) => m.date >= today);
+  const f2 = (x) => (x ? Number(x).toFixed(2) : '-');
+  const son = (L) => L.map((g) => `${dShort(g.d)} ${esc(g.opp)} ${g.home ? '(e)' : '(d)'} <b>${esc(g.skor)}</b> ${g.r}${g.iy ? ' <small>İY ' + esc(g.iy) + '</small>' : ''}`).join(' → ');
+  let h = `<div class="guyar"><b>Ayna fikstür</b> = iki takımın ligdeki <b>son 2 rakibi aynı, sırası ters</b> (ev: X → Y, deplasman: Y → X) ve şimdi karşılaşıyorlar.<br>
+  ⚠️ <b>Test sonucu:</b> Maçkolik arşivindeki 818 ayna maçında 1/2 <b>%1,7</b> geldi (benzer oranlı maçlarda %2,1); ev sahibi de daha sık kaybetmedi. Doğrulayıcı onayladı: bu desen <b>dönüş ya da ev yenilgisi sinyali değil</b>, yalnızca takip listesi. Kapsam: sitenin 20 ligi (Brezilya yok). Bahis önerisi değil.</div>`;
+  if (!list.length) { out.innerHTML = h + '<div class="empty">Şu an ayna fikstür yok (' + (j.taranan || 0) + ' yaklaşan maç tarandı).</div>'; return; }
+  h += '<div class="glist">';
+  for (const m of list) {
+    const d = m.date === today ? 'Bugün ' + esc(m.t || '') : dShort(m.date) + ' ' + esc(m.t || '');
+    h += `<div class="gcard">
+      <div class="gtop"><span class="gtime">${d}</span><span class="gbadge don">AYNA</span></div>
+      <div class="gteams">${esc(m.homeName)} – ${esc(m.awayName)}</div>
+      <div class="gleague">${esc(m.lig)}${m.ms ? ' · MS ' + m.ms.map(f2).join(' / ') : ''}${m.o12 ? ' · 1/2 ' + f2(m.o12) + ' · 2/1 ' + f2(m.o21) : ''}</div>
+      <div class="gstats" style="display:block"><div>${esc(m.homeName)}: ${son(m.evSon)}</div><div>${esc(m.awayName)}: ${son(m.depSon)}</div></div>
+    </div>`;
+  }
+  out.innerHTML = h + '</div>';
+}
+
 function renderGollu(filter) {
+  if (filter === 'ayna') {
+    S.gfilter = filter;
+    $$('#fnav button').forEach((b) => b.classList.toggle('on', b.dataset.f === filter));
+    renderAyna();
+    return;
+  }
   if (filter === 'evev') {
     S.gfilter = filter;
     $$('#fnav button').forEach((b) => b.classList.toggle('on', b.dataset.f === filter));

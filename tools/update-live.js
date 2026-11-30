@@ -199,6 +199,34 @@ async function main() {
       fs.writeFileSync(f, JSON.stringify(old));
       report.push(`evet/evet: ${(nd.kgAll || []).length} maç tarandı, ${list.length} aday (arşiv olasılığı ≥%10)`);
     } catch (e) { report.push(`evet/evet: HATA ${e.message}`); }
+    // Ayna fikstür (son 2 lig rakibi aynı, sırası ters): yalnız takip listesi, test edildi — sinyal DEĞİL
+    try {
+      const AY = require('../lib/ayna');
+      const index = FX.buildIndex(engine.teams);
+      const iyms = new Map(nd.matches.map((m) => [m.id, m.iyms]));
+      const pad = (x) => String(x).padStart(2, '0');
+      const up = [];
+      for (const m of nd.kgAll || []) {
+        const h = FX.matchTeam(m.home, index), a = FX.matchTeam(m.away, index);
+        if (h == null || a == null || !db.teams[h] || !db.teams[a] || db.teams[h].l !== db.teams[a].l) continue;
+        const [dd, mm, yy] = m.d.split('.');
+        const io = iyms.get(m.id);
+        up.push({ date: Number(yy + pad(mm) + pad(dd)), t: m.t, esd: m.esd, lg: db.teams[h].l, home: h, away: a,
+          nHome: m.home, nAway: m.away, ms: m.ms, o12: io ? io[2] : null, o21: io ? io[6] : null });
+      }
+      for (const f of ['bulletin.json', 'bwin-fixtures.json']) {
+        try {
+          for (const m of JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')).matches || []) {
+            if (m.home == null || m.away == null || !db.teams[m.home] || m.played) continue;
+            up.push({ date: m.date, t: m.time, lg: db.teams[m.home].l, home: m.home, away: m.away,
+              ms: m.h > 1 ? [m.h, m.d, m.a] : null, o12: null, o21: null });
+          }
+        } catch (_) { /* dosya yok */ }
+      }
+      const list = AY.scan(db, up);
+      fs.writeFileSync(path.join(DATA, 'ayna.json'), JSON.stringify({ fetchedAt: nd.fetchedAt, taranan: up.length, count: list.length, matches: list }));
+      report.push(`ayna fikstür: ${up.length} yaklaşan maç tarandı, ${list.length} ayna`);
+    } catch (e) { report.push(`ayna: HATA ${e.message}`); }
     delete nd.kgAll;
     fs.writeFileSync(path.join(DATA, 'nesine-surpriz.json'), JSON.stringify(nd));
     const kayit = NES.archive(path.join(DATA, 'nesine'), nd);

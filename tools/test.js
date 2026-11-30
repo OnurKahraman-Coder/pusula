@@ -43,6 +43,16 @@ ok('olasılıklar toplamı 1', near(im.pH + im.pD + im.pA, 1));
 ok('marj pozitif', im.overround > 0 && im.overround < 0.2, im.overround.toFixed(4));
 const ip = impliedPower(2.10, 3.30, 3.40);
 ok('log marj toplamı 1', near(ip.pH + ip.pD + ip.pA, 1, 1e-9));
+{
+  // ayna fikstür: sentetik lig (A: X→Y, B: Y→X, sonra A–B) yakalanmalı; sıra aynıysa yakalanmamalı
+  const AY = require('../lib/ayna');
+  const T = [0, 1, 2, 3, 4].map((i) => ({ n: 'T' + i, l: 0 })), L = [{ name: 'Test' }];
+  const row = (d, h, a) => [d, 0, h, a, 1, 0, 0, 0];
+  const dbA = { teams: T, leagues: L, matches: [row(20260101, 0, 2), row(20260101, 3, 1), row(20260108, 0, 3), row(20260108, 2, 1)] };
+  ok('ayna: ters sıra yakalanır', AY.scan(dbA, [{ date: 20260115, lg: 0, home: 0, away: 1 }]).length === 1);
+  const dbB = { teams: T, leagues: L, matches: [row(20260101, 0, 2), row(20260101, 1, 4), row(20260108, 0, 3), row(20260108, 3, 1)] };
+  ok('ayna: farklı rakip yakalanmaz', AY.scan(dbB, [{ date: 20260115, lg: 0, home: 0, away: 1 }]).length === 0);
+}
 ok('favori olasılığı en yüksek', im.pH > im.pD && im.pH > im.pA);
 const w = wilson(50, 100);
 ok('wilson aralığı', w[0] < 0.5 && w[1] > 0.5 && w[1] <= 1);
