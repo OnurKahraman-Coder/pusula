@@ -53,6 +53,19 @@ ok('log marj toplamı 1', near(ip.pH + ip.pD + ip.pA, 1, 1e-9));
   const dbB = { teams: T, leagues: L, matches: [row(20260101, 0, 2), row(20260101, 1, 4), row(20260108, 0, 3), row(20260108, 3, 1)] };
   ok('ayna: farklı rakip yakalanmaz', AY.scan(dbB, [{ date: 20260115, lg: 0, home: 0, away: 1 }]).length === 0);
 }
+{
+  // Nesine: handikap ayrıştırma (MTID 268) ve İkinci Yarı (MTID 9)
+  const NES = require('../lib/nesine');
+  const ev = { MA: [
+    { MTID: 9, SOV: 0, OCA: [{ N: 1, O: 2.2 }, { N: 2, O: 2.8 }, { N: 3, O: 3.1 }] },
+    { MTID: 268, SOV: 2, OCA: [{ N: 1, O: 1.35 }, { N: 2, O: 4.1 }, { N: 3, O: 3.5 }] },
+    { MTID: 268, SOV: -1, OCA: [{ N: 1, O: 10.3 }, { N: 2, O: 6.2 }, { N: 3, O: 1 }] },
+  ] };
+  ok('nesine: 2. yarı (MTID 9) okunur', JSON.stringify(NES.market(ev, 9)) === JSON.stringify([2.2, 2.8, 3.1]));
+  const h = NES.handicaps(ev);
+  ok('nesine: handikap satırları sov sıralı', h.length === 2 && h[0].sov === -1 && h[1].sov === 2);
+  ok('nesine: handikapta kapalı oran null', h[0].o[2] === null && h[1].o[0] === 1.35);
+}
 ok('favori olasılığı en yüksek', im.pH > im.pD && im.pH > im.pA);
 const w = wilson(50, 100);
 ok('wilson aralığı', w[0] < 0.5 && w[1] > 0.5 && w[1] <= 1);

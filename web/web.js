@@ -335,6 +335,48 @@ async function loadNesine() {
   return S.nesine;
 }
 
+// İY/MS tek harf → [1,X,2] dizisinde indeks
+const NIX = { 1: 0, X: 1, 2: 2 };
+const NIYMS = ['1/1', '1/X', '1/2', 'X/1', 'X/X', 'X/2', '2/1', '2/X', '2/2'];
+// Çifte şans: 1X2 oranından marjsız (adil) hesap → [1-X, 1-2, X-2]
+// Marj çıkarılmazsa iki çıktının marjı toplanır ve çok kısa favoride oran 1'in altına düşer.
+function dblChance(o) {
+  if (!o || !o[0] || !o[1] || !o[2]) return null;
+  let p = [1 / o[0], 1 / o[1], 1 / o[2]];
+  const s = p[0] + p[1] + p[2];
+  p = p.map((x) => x / s);
+  const r = (a, b) => +(1 / (p[a] + p[b])).toFixed(2);
+  return [r(0, 1), r(0, 2), r(1, 2)];
+}
+// Nesine sürpriz kartının genişletilmiş marketleri (üçlü + 9 İY/MS + çifte şans + handikap)
+function nesineMarkets(m) {
+  const f2 = (x) => (x ? Number(x).toFixed(2) : '-');
+  const fk = m.favKey || '2/1';
+  const iyP = fk[0], msP = fk[2], y2P = msP; // dönüş: İY = ters, MS = favori, 2.Y = MS ile aynı
+  const g = (arr, p) => (arr && arr[NIX[p]] ? f2(arr[NIX[p]]) : '-');
+  const triple = `<div class="gtriple"><span class="tlbl">dönüş üçlüsü</span>` +
+    `<span class="tcell"><i>MS</i>${msP} <b>${g(m.ms, msP)}</b></span>` +
+    `<span class="tcell"><i>İY</i>${iyP} <b>${g(m.iy, iyP)}</b></span>` +
+    `<span class="tcell"><i>2.Y</i>${y2P} <b>${g(m.i2, y2P)}</b></span></div>`;
+  const grid = m.iyms ? '<div class="iymsg">' + NIYMS.map((k, i) => {
+    const hot = k === fk ? ' fav' : (k === '1/2' || k === '2/1') ? ' rev' : '';
+    return `<span class="ic${hot}">${k}<b>${f2(m.iyms[i])}</b></span>`;
+  }).join('') + '</div>' : '—';
+  const dcM = dblChance(m.ms), dcY = dblChance(m.iy);
+  const dcLine = (d) => (d ? `1-X ${f2(d[0])} · 1-2 ${f2(d[1])} · X-2 ${f2(d[2])}` : '—');
+  const hnd = (m.hnd && m.hnd.length)
+    ? m.hnd.map((x) => `${x.sov > 0 ? '+' : ''}${x.sov}: ${x.o.map(f2).join('/')}`).join('   ·   ') : '—';
+  const i2line = m.i2 ? `1 ${f2(m.i2[0])} · 0 ${f2(m.i2[1])} · 2 ${f2(m.i2[2])}` : '—';
+  const more = `<details class="gmore"><summary>tüm marketler</summary>` +
+    `<div class="mkt"><span class="mh">İY/MS (9)</span>${grid}</div>` +
+    `<div class="mkt"><span class="mh">İkinci Yarı</span><span class="mv">${i2line}</span></div>` +
+    `<div class="mkt"><span class="mh">Çifte Şans</span><span class="mv">${dcLine(dcM)}</span></div>` +
+    `<div class="mkt"><span class="mh">İY Çifte Şans</span><span class="mv">${dcLine(dcY)}</span></div>` +
+    `<div class="mkt"><span class="mh">Handikap MS</span><span class="mv">${hnd}</span></div>` +
+    `<div class="mkt note">Çifte Şans = MS/İY'den marjsız (adil) hesap. Handikap, İkinci Yarı ve İY/MS Nesine oranları.</div></details>`;
+  return triple + more;
+}
+
 async function renderNesine() {
   const out = $('#golluOut');
   out.innerHTML = '<div class="empty">Nesine bülteni yükleniyor…</div>';
@@ -357,6 +399,7 @@ async function renderNesine() {
       <div class="gteams">${esc(m.home)} – ${esc(m.away)}</div>
       <div class="gleague">${esc(m.lig)} · MS ${(m.ms || []).map(f2).join(' / ')}${m.ou ? ' · 2,5 A/Ü ' + m.ou.map(f2).join(' / ') : ''}</div>
       <div class="gstats"><span>favori dönüşü <b>${P(m.pFavCb)}</b></span><span>Nesine ${m.favKey} <b>${m.oFav || '—'}</b></span><span>başabaş <b>${m.bbFav}</b></span><span>beklenen getiri <b>${ev == null ? '—' : (ev >= 0 ? '+' : '−') + Math.abs(Math.round(ev * 100)) + '%'}</b></span><span class="gsub">zayıf dönüşü ${P(m.pDogCb)} · ${m.dogKey} ${m.oDog || '—'}</span></div>
+      ${nesineMarkets(m)}
     </div>`;
   }
   out.innerHTML = h + '</div>';

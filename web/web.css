@@ -229,6 +229,28 @@ td.eq { color: var(--pnum); font-weight: 800; }
 .gbadge.kural{background:#5b2d8a;color:#fff}
 .ncard .gstats b{white-space:nowrap}
 
+/* Nesine sürpriz: dönüş üçlüsü + genişletilmiş marketler */
+.gtriple{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+.gtriple .tlbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#8aa0b6}
+.gtriple .tcell{background:#14202e;border:1px solid #2a3b4d;border-radius:7px;padding:3px 8px;font-size:12.5px;color:#cfe0f0}
+.gtriple .tcell i{font-style:normal;color:#8aa0b6;margin-right:3px}
+.gtriple .tcell b{color:#ffd54a;margin-left:3px}
+.gmore{margin-top:7px}
+.gmore summary{cursor:pointer;font-size:12px;color:#8ab4ff;list-style:none;padding:3px 0}
+.gmore summary::-webkit-details-marker{display:none}
+.gmore summary::before{content:'▸ ';color:#5f7fa6}
+.gmore[open] summary::before{content:'▾ '}
+.gmore .mkt{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:5px 0;font-size:12px;color:#cbd6e2}
+.gmore .mkt .mh{min-width:92px;color:#8aa0b6}
+.gmore .mkt .mv{color:#dce6f0}
+.gmore .mkt.note{color:#7d8ea0;font-size:11px}
+.iymsg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1;min-width:180px}
+.iymsg .ic{display:flex;justify-content:space-between;gap:5px;background:#131b24;border:1px solid #26323f;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#aeb9c6}
+.iymsg .ic b{color:#e8edf3}
+.iymsg .ic.rev{border-color:#3a5578;background:#16222f}
+.iymsg .ic.fav{border-color:#caa23a;background:#241d0c}
+.iymsg .ic.fav b{color:#ffd54a}
+
 .dz-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .dz-btn{background:#1d2530;color:#e8edf3;border:1px solid #2f3b4a;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 .dz-btn small{opacity:.7;margin-left:4px}
