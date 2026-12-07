@@ -55,14 +55,31 @@
       `<div class="not">Skor ihtimalleri iddaa'nın İY Skoru, Maç Skoru ve İY/MS Skorları oranlarından (marj temizlenmiş) hesaplanır. En olası skor bile genellikle %8–12 (MS) ve %15–30 (İY) civarındadır.</div>`;
   }
 
+  function kuponCiz() {
+    const L = J.kuponlar || [], K = J.kuponKarne || {};
+    const tl = (x) => x.toLocaleString('tr-TR') + ' TL';
+    const durum = (K) => (K.sonuc === 1 ? `<span class="ok">✔ KAZANDI +${tl(K.kazanc)}</span>` : K.sonuc === 0 ? '<span class="no">✘ yattı −100 TL</span>' : K.sonuc === -1 ? 'iptal' : '⏳ bekliyor');
+    const bs = (b) => (b.sonuc === 1 ? '<span class="ok">✔</span>' : b.sonuc === 0 ? '<span class="no">✘</span>' : b.sonuc === -1 ? '–' : '⏳');
+    let h = `<div class="kutu"><div class="etk">Kupon karnesi (sanal, her kupon 100 TL)</div>
+      <div class="sayi"><div>Kupon<b>${K.tutan || 0}/${K.kupon || 0}</b></div><div>Yatan<b>${tl(K.yatan || 0)}</b></div><div>Net<b class="${(K.net || 0) >= 0 ? 'ok' : 'no'}">${(K.net || 0) >= 0 ? '+' : ''}${tl(K.net || 0)}</b></div><div>Tutan maç<b>${K.bacakTutan || 0}/${K.bacak || 0}</b></div></div>
+      <div class="ek">Beklenen tutan maç: ${K.bacakBeklenen || 0}. Tutan maç sayısı beklenenin belirgin üstüne çıkarsa sistem piyasadan iyi demektir.</div></div>`;
+    if (!L.length) return h + '<div class="kutu bos">Henüz kupon yok.</div>';
+    h += L.map((K, i) => `<div class="kutu ${i === 0 && K.sonuc == null ? 'gun' : ''}"><div class="etk">${esc(K.tarih)} · ${K.bacak.length} maç · toplam oran ${K.oran.toLocaleString('tr-TR')} · ${durum(K)}</div>
+      ${K.bacak.map((b) => `<div class="satir" style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--cizgi)"><div>${bs(b)} <b>${esc(b.ad)}</b><br>${esc(b.ev)} – ${esc(b.dep)}<div class="lig">${esc(b.saat)} · ${esc(b.lig)}${b.skor ? ' · ' + esc(b.skor) : ''}</div></div><div class="sag" style="text-align:right;white-space:nowrap"><b>${b.oran.toFixed(2)}</b><br><span class="lig">${P(b.p)}</span></div></div>`).join('')}
+      <div class="ek">100 TL → tutarsa ${tl(K.olasiKazanc)} · kuponun tutma ihtimali yaklaşık ${K.p >= 0.001 ? P(K.p) : '1/' + Math.round(1 / K.p).toLocaleString('tr-TR')}</div></div>`).join('');
+    return h + `<div class="not">Kural: her gün 1 kupon, 2–4 maç; her maç farklı bir seçenekten ve farklı bir karşılaşmadan. Maçlar, o seçeneğin gerçekçi alt sınırına göre en güçlü olanlardan seçilir. Kupon ilk maç başlayınca kilitlenir, sonuç otomatik işlenir. Sonucu bulunamayan maç iddaa'daki gibi oran 1 sayılır. Para yatırılmaz, takip amaçlıdır.</div>`;
+  }
+
   function ciz() {
-    const sek = [['hepsi', 'Günün seçimleri']].concat(SIRA.map((k) => [k, J.secim[k] ? J.secim[k].ad : k])).concat([['fikstur', '📋 Fikstür'], ['karne', '🧾 Karne']]);
+    const sek = [['hepsi', 'Günün seçimleri']].concat(SIRA.map((k) => [k, J.secim[k] ? J.secim[k].ad : k])).concat([['kupon', '🎟️ Kupon'], ['fikstur', '📋 Fikstür'], ['karne', '🧾 Karne']]);
     $('#sek').innerHTML = sek.map(([k, a]) => `<button data-k="${k}" class="${k === aktif ? 'on' : ''}">${esc(a)}</button>`).join('');
     let h = '';
     if (aktif === 'karne') h = karneTablo();
     else if (aktif === 'fikstur') h = fiksturCiz();
+    else if (aktif === 'kupon') h = kuponCiz();
     else if (aktif === 'hepsi') {
-      h = SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>İhtimal<b>${P(g.p)}</b></div></div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
+      const kp = (J.kuponlar || [])[0];
+      h = (kp ? `<div class="kutu gun" data-git="kupon"><div class="etk">🎟️ Günün kuponu · ${kp.bacak.length} maç · oran ${kp.oran.toLocaleString('tr-TR')}</div>${kp.bacak.map((b) => `<div class="lig" style="color:var(--yazi);margin-top:4px">${esc(b.ad)}: ${esc(b.ev)} – ${esc(b.dep)} <b>${b.oran.toFixed(2)}</b></div>`).join('')}</div>` : '') + SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>İhtimal<b>${P(g.p)}</b></div></div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
     } else h = kart(aktif, J.secim[aktif]);
     $('#icerik').innerHTML = h;
   }

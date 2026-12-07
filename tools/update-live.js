@@ -274,7 +274,14 @@ async function main() {
     await SEC.sonuclandir(kayit);
     fs.writeFileSync(kf, JSON.stringify(kayit));
     const kr = SEC.karne(kayit);
-    fs.writeFileSync(path.join(DATA, 'secim.json'), JSON.stringify({ fetchedAt: bulten.fetchedAt, taranan: bulten.taranan, secim, karne: kr, fikstur: SEC.fikstur(bulten) }));
+    const kpf = path.join(DATA, 'kupon-kayit.json');
+    let kk = {}; try { kk = JSON.parse(fs.readFileSync(kpf, 'utf8')); } catch (_) { kk = {}; }
+    const yeni = SEC.kuponYap(secim);
+    SEC.kuponKaydet(kk, yeni);
+    await SEC.kuponSonuclandir(kk);
+    fs.writeFileSync(kpf, JSON.stringify(kk));
+    const kuponlar = Object.keys(kk).sort().reverse().slice(0, 30).map((g) => kk[g]);
+    fs.writeFileSync(path.join(DATA, 'secim.json'), JSON.stringify({ fetchedAt: bulten.fetchedAt, taranan: bulten.taranan, secim, karne: kr, fikstur: SEC.fikstur(bulten), kuponlar, kuponKarne: SEC.kuponKarne(kk) }));
     report.push(`seçim: ${bulten.taranan} maç tarandı · ` + Object.values(secim).map((v) => `${v.ad} ${v.aday}`).join(', '));
   } catch (e) { report.push(`seçim: HATA ${e.message}`); }
 
