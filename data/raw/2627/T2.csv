@@ -46,8 +46,8 @@ T2,01/09/2026,16:00,Bandirmaspor,Antalyaspor,0,1,A,0,1,2.21,2.79,2.5,1.93,1.44
 T2,02/09/2026,20:00,Karagumruk,Kayserispor,1,1,D,0,0,2.31,2.84,2.35,1.7,1.61
 T2,02/09/2026,17:00,Vanspor FK,Batman Petrolspor,0,2,A,0,1,3.25,3.19,1.7,1.43,1.95
 T2,02/09/2026,20:00,Sivasspor,Mardin 1969 Spor,2,2,D,0,2,1.93,2.88,2.91,1.84,1.5
-T2,03/09/2026,17:00,Igdir FK,Manisa FK,4,2,H,3,1,1.51,3.46,3.88,1.46,1.9
 T2,03/09/2026,20:00,Bodrum FK,Esenler Erokspor,0,0,D,0,0,2.26,2.86,2.39,1.76,1.56
+T2,03/09/2026,17:00,Igdir FK,Manisa FK,4,2,H,3,1,1.51,3.46,3.88,1.46,1.9
 T2,03/09/2026,20:00,Bursaspor,Istanbulspor,4,0,H,1,0,1.24,4.28,5.71,1.38,2.04
 T2,05/09/2026,20:00,Keciorengucu,Sariyer,3,0,H,1,0,1.88,2.98,2.9,1.65,1.65
 T2,05/09/2026,16:00,Bandirmaspor,Boluspor,6,0,H,5,0,1.11,4.87,9.36,1.47,1.89
@@ -161,6 +161,9 @@ T2,29/11/2026,16:00,Boluspor,Esenler Erokspor,0,2,A,,,8,4.88,1.11,1.36,2
 T2,05/12/2026,16:00,Manisa FK,Bandirmaspor,0,0,D,0,0,1.96,2.86,2.56,1.64,1.57
 T2,05/12/2026,19:00,Istanbulspor,Umraniyespor,1,0,H,,,2.49,2.85,2.02,1.64,1.57
 T2,06/12/2026,13:30,Kayserispor,Bodrum FK,2,4,A,,,1.25,3.9,5.15,1.38,1.91
-T2,06/12/2026,13:30,Batman Petrolspor,Keciorengucu,2,0,H,,,1.62,3.22,3.11,1.33,2.02
 T2,06/12/2026,16:00,Muglaspor,Antalyaspor,1,1,D,,,2.44,2.81,2.08,1.68,1.53
+T2,06/12/2026,13:30,Batman Petrolspor,Keciorengucu,2,0,H,,,1.62,3.22,3.11,1.33,2.02
 T2,06/12/2026,19:00,Bursaspor,Boluspor,4,1,H,,,,,,,
+T2,07/12/2026,20:00,Karagumruk,Vanspor FK,3,1,H,,,1.65,2.96,3.3,1.67,1.54
+T2,07/12/2026,17:00,Igdir FK,Sivasspor,1,0,H,,,1.22,4.01,5.61,1.43,1.82
+T2,07/12/2026,20:00,Esenler Erokspor,Pendikspor,1,0,H,1,0,1.38,3.52,4.18,1.41,1.87
