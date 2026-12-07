@@ -254,6 +254,30 @@ async function main() {
     report.push(`nesine: HATA ${e.message}`);
   }
 
+  /* 7) SEÇİM: Onur'un 6 seçeneği (3.5 Üst, 6+ Gol, Evet/Evet, İY KG, 2/1, 1/2) — iddaa tam market + arşiv bağlamı + karne */
+  try {
+    const SEC = require('../lib/secim');
+    const bulten = await SEC.fetchBulten({ saat: 24 });
+    const today = Number(new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''));
+    const ist = SEC.takimIstat(db, today);
+    const index = FX.buildIndex(engine.teams);
+    const takim = (ad) => { const id = FX.matchTeam(ad, index); return id != null && ist.get(id) ? { id, x: ist.get(id) } : null; };
+    const baglam = (m, k) => {
+      const h = takim(m.ev), a = takim(m.dep);
+      const f = (t) => (t && t.x.n >= 10 ? { ad: db.teams[t.id].n, n: t.x.n, tuttu: t.x[k] } : null);
+      return { ev: f(h), dep: f(a) };
+    };
+    const secim = SEC.sec(bulten, { ilk: 5, baglam });
+    const kf = path.join(DATA, 'secim-kayit.json');
+    let kayit = {}; try { kayit = JSON.parse(fs.readFileSync(kf, 'utf8')); } catch (_) { kayit = {}; }
+    SEC.kaydet(kayit, secim);
+    await SEC.sonuclandir(kayit);
+    fs.writeFileSync(kf, JSON.stringify(kayit));
+    const kr = SEC.karne(kayit);
+    fs.writeFileSync(path.join(DATA, 'secim.json'), JSON.stringify({ fetchedAt: bulten.fetchedAt, taranan: bulten.taranan, secim, karne: kr }));
+    report.push(`seçim: ${bulten.taranan} maç tarandı · ` + Object.values(secim).map((v) => `${v.ad} ${v.aday}`).join(', '));
+  } catch (e) { report.push(`seçim: HATA ${e.message}`); }
+
   console.log('\n' + report.map((r) => '• ' + r).join('\n'));
   console.log(`son maç: ${db.matches[db.matches.length - 1][0]}`);
 }

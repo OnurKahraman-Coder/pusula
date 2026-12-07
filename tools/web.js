@@ -59,6 +59,7 @@ copyOr('nesine-surpriz.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('evev.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('ayna.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('fikstur.json', { fetchedAt: null, count: 0, matches: [] });
+copyOr('secim.json', { fetchedAt: null, taranan: 0, secim: {}, karne: {} });
 
 /* 5) index.html */
 let html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
@@ -69,7 +70,12 @@ const scripts = ['engine.browser.js', 'analyze.browser.js', 'fixtures.browser.js
 html = html.replace('<!--SCRIPTS-->', scripts + `\n<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});}</script>`);
 html = html.replace('web.css"', `web.css?v=${version}"`);
 if (!html.includes('web.js?v=')) throw new Error('index.html script enjeksiyonu basarisiz');
-fs.writeFileSync(path.join(OUT, 'index.html'), html);
+// 08.12.2026: ana sayfa = Günün Seçimleri (Onur'un 6 seçeneği). Eski çok sekmeli arayüz yalnız eski.html'de (bağlantısız) durur.
+fs.writeFileSync(path.join(OUT, 'eski.html'), html);
+fs.copyFileSync(path.join(WEB, 'secim.js'), path.join(OUT, 'secim.js'));
+let sh = fs.readFileSync(path.join(WEB, 'secim.html'), 'utf8').replace('src="secim.js"', `src="secim.js?v=${Date.now()}"`);
+sh = sh.replace('</body>', `<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});}</script>\n</body>`);
+fs.writeFileSync(path.join(OUT, 'index.html'), sh);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.writeFileSync(path.join(OUT, '404.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./">');
 
