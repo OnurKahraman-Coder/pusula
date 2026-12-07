@@ -422,7 +422,7 @@ async function renderEvev() {
   const f2 = (x) => (x ? x.toFixed(2) : '-');
   let h = `<div class="guyar"><b>Evet/Evet</b> = 1. yarıda <b>KG Var</b> ve 2. yarıda <b>KG Var</b> (iki takım her iki yarıda da gol atar).<br>
   <b>Daraltılmış liste (08.12):</b> Nesine'nin <b>İY KG Var</b> ve <b>2. Yarı KG Var</b> oranlarından hesaplanan olasılıkların çarpımı <b>≥%12</b> olan maçlar, en yüksekten. Oranı olmayan maçta arşiv olasılığı ≥%13 aranır.<br>
-  ⚠️ <b>Gerçek sonuçlar (28.11–07.12, 170 maç):</b> eski geniş liste %7 tuttu (14'te 1). Bu filtreyi geçenler 51'de 9 (%18, ~6'da 1), geçemeyenler 118'de 0. Örneklem küçük ve eşik aynı veride seçildi; tutma oranı ileriye dönük izleniyor. 6 maçtan 5'i yine yatar. <b>Adil oran</b> = 1 / olasılık; Nesine Evet/Evet oranı bunun altındaysa değer yok. Bahis önerisi değil. (Geniş liste: ${j.genis || '-'} maç.)</div>`;
+  ⚠️ <b>Gerçek sonuçlar (28.11–07.12, sonucu bulunan 73 tekil maç):</b> eski geniş liste 6/73 (%8, ~12'de 1) tuttu. Bu filtreyi geçenler 4/19 (%21, ~5'te 1), geçemeyenler 2/53 (%4). Örneklem çok küçük, eşik aynı veride seçildi, isabetlerin 3'ü Norveç ligi; doğrulayıcıya göre piyasanın kendi fiyatının üstünde isabet kanıtı yok. Filtre listeyi kısaltır ama 5 maçtan 4'ü yine yatar. Tutma oranı ileriye dönük izleniyor. <b>Adil oran</b> = 1 / olasılık; Nesine Evet/Evet oranı bunun altındaysa değer yok. Bahis önerisi değil. (Geniş liste: ${j.genis || '-'} maç.)</div>`;
   if (!list.length) { out.innerHTML = h + '<div class="empty">Şu an aday yok (' + (j.taranan || 0) + ' maç tarandı).</div>'; return; }
   h += '<div class="glist">';
   for (const m of list) {
