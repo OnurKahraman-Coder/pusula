@@ -4,7 +4,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const P = (x) => '%' + (100 * x).toFixed(1).replace('.', ',');
-  const SIRA = ['ust35', 'gol6', 'evev', 'iykg', 'd21', 'd12'];
+  const SIRA = ['ust35', 'gol6', 'evev', 'iykg', 'd21', 'd12', 'iy22', 'ms22', 'ms33'];
+  let ara = '';
   let J = null, aktif = 'hepsi';
 
   function baglam(e) {
@@ -43,17 +44,34 @@
       ${son ? `<div class="kutu"><div class="etk">Son sonuçlar</div><table>${son}</table></div>` : '<div class="kutu bos">Henüz sonuçlanan seçim yok.</div>'}`;
   }
 
+  function fiksturCiz() {
+    const L = (J.fikstur || []).filter((m) => !ara || (m.ev + ' ' + m.dep + ' ' + m.lig).toLocaleLowerCase('tr').includes(ara));
+    const sk = (d) => (d ? d.map((x, i) => `${i === 0 ? '<b>' : ''}${esc(x.s)}${i === 0 ? '</b>' : ''} <span class="lig">${P(x.p)}</span>`).join(' · ') : '—');
+    return `<input id="ara" value="${esc(ara)}" placeholder="Takım ya da lig ara…" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:15px;margin-bottom:8px">` +
+      (L.length ? L.map((m) => `<div class="kutu"><div class="mac" style="font-size:15.5px">${esc(m.ev)} – ${esc(m.dep)}</div><div class="lig">${esc(m.saat)} · ${esc(m.lig)}</div>
+        <div class="ek" style="color:var(--yazi)">İY en olası: ${sk(m.iy)}</div>
+        <div class="ek" style="color:var(--yazi)">MS en olası: ${sk(m.ms)}</div>
+        ${m.iyms ? `<div class="ek">İY + MS birlikte: ${sk(m.iyms)}</div>` : ''}</div>`).join('') : '<div class="bos">Eşleşen maç yok.</div>') +
+      `<div class="not">Skor ihtimalleri iddaa'nın İY Skoru, Maç Skoru ve İY/MS Skorları oranlarından (marj temizlenmiş) hesaplanır. En olası skor bile genellikle %8–12 (MS) ve %15–30 (İY) civarındadır.</div>`;
+  }
+
   function ciz() {
-    const sek = [['hepsi', 'Günün 6 seçimi']].concat(SIRA.map((k) => [k, J.secim[k] ? J.secim[k].ad : k])).concat([['karne', '🧾 Karne']]);
+    const sek = [['hepsi', 'Günün seçimleri']].concat(SIRA.map((k) => [k, J.secim[k] ? J.secim[k].ad : k])).concat([['fikstur', '📋 Fikstür'], ['karne', '🧾 Karne']]);
     $('#sek').innerHTML = sek.map(([k, a]) => `<button data-k="${k}" class="${k === aktif ? 'on' : ''}">${esc(a)}</button>`).join('');
     let h = '';
     if (aktif === 'karne') h = karneTablo();
+    else if (aktif === 'fikstur') h = fiksturCiz();
     else if (aktif === 'hepsi') {
       h = SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>İhtimal<b>${P(g.p)}</b></div></div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
     } else h = kart(aktif, J.secim[aktif]);
     $('#icerik').innerHTML = h;
   }
 
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'ara') return;
+    ara = e.target.value.toLocaleLowerCase('tr'); const pos = e.target.selectionStart; ciz();
+    const i = $('#ara'); if (i) { i.focus(); i.setSelectionRange(pos, pos); }
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-k],[data-git]');
     if (!b) return;
@@ -65,7 +83,7 @@
     const d = new Date(j.fetchedAt);
     $('#zaman').textContent = `güncelleme ${d.toLocaleDateString('tr-TR')} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${j.taranan} maç`;
     $('#not').innerHTML = `<b>Nasıl seçiliyor?</b> İddaa'nın resmi bülteninde önümüzdeki 24 saatin bütün futbol maçları taranır. Her seçenek için oranın ima ettiği ihtimal (marj temizlenmiş) hesaplanır ve en yüksek olan "günün seçimi" olur. Fikstür, benzer maç, arşiv modeli ve takım eğilimi testlerinde hiçbiri piyasadan iyi tahmin etmedi; bu yüzden takım geçmişi yalnızca bağlam olarak gösterilir.<br>
-      <b>Gerçekçi beklenti:</b> Bu seçeneklerin hiçbiri %70'e ulaşmaz. En iyi maçta bile 3.5 Üst ~%55–60, İY KG ~%30–35, Evet/Evet ~%13–15, 6+ ~%15–25, 2/1 ve 1/2 ~%4 tutar. Oranlarda %6–30 marj olduğu için uzun vadede kâr kanıtlanmış değildir. Bahis önerisi değildir.`;
+      <b>Gerçekçi beklenti:</b> Bu seçeneklerin hiçbiri %70'e ulaşmaz. En iyi maçta bile 3.5 Üst ~%55–60, İY KG ~%30–35, Evet/Evet ~%13–15, 6+ ~%15–25, 2/1 ve 1/2 ~%4, MS 2-2 ~%8, MS 3-3 ~%3, İY 2-2 ~%2,5 tutar. Oranlarda %6–30 marj olduğu için uzun vadede kâr kanıtlanmış değildir. Bahis önerisi değildir.`;
     ciz();
   }).catch((e) => { $('#icerik').innerHTML = `<div class="bos">Veri yüklenemedi: ${esc(e.message || e)}</div>`; });
 })();

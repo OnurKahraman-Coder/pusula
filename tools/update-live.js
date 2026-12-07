@@ -274,7 +274,7 @@ async function main() {
     await SEC.sonuclandir(kayit);
     fs.writeFileSync(kf, JSON.stringify(kayit));
     const kr = SEC.karne(kayit);
-    fs.writeFileSync(path.join(DATA, 'secim.json'), JSON.stringify({ fetchedAt: bulten.fetchedAt, taranan: bulten.taranan, secim, karne: kr }));
+    fs.writeFileSync(path.join(DATA, 'secim.json'), JSON.stringify({ fetchedAt: bulten.fetchedAt, taranan: bulten.taranan, secim, karne: kr, fikstur: SEC.fikstur(bulten) }));
     report.push(`seçim: ${bulten.taranan} maç tarandı · ` + Object.values(secim).map((v) => `${v.ad} ${v.aday}`).join(', '));
   } catch (e) { report.push(`seçim: HATA ${e.message}`); }
 
