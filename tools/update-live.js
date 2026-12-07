@@ -189,15 +189,16 @@ async function main() {
     try {
       const EV = require('../lib/evev');
       const list = EV.scan(EV.loadArchive(), nd.kgAll, { esik: 0.10 });
-      const evev = { fetchedAt: nd.fetchedAt, taranan: (nd.kgAll || []).length, count: list.length, matches: list };
+      const dar = list.filter((m) => m.dar);
+      const evev = { fetchedAt: nd.fetchedAt, taranan: (nd.kgAll || []).length, genis: list.length, count: dar.length, matches: dar };
       fs.writeFileSync(path.join(DATA, 'evev.json'), JSON.stringify(evev));
       // ileride gerçek sonuç/oranla ölçmek için günlük kayıt (ilk görülen tahmin korunur)
       const dir = path.join(DATA, 'evev-kayit'); fs.mkdirSync(dir, { recursive: true });
       const f = path.join(dir, nd.fetchedAt.slice(0, 10) + '.json');
       let old = {}; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { old = {}; }
-      for (const m of list) { const k = String(m.id); const row = { h: m.home, a: m.away, l: m.lig, d: m.d, t: m.t, p: m.p, kg: m.kg, ou: m.ou, x452: m.x452, x599: m.x599, at: nd.fetchedAt }; old[k] = old[k] ? { ilk: old[k].ilk, son: row } : { ilk: row, son: row }; }
+      for (const m of list) { const k = String(m.id); const row = { h: m.home, a: m.away, l: m.lig, d: m.d, t: m.t, p: m.p, kg: m.kg, ou: m.ou, x452: m.x452, x599: m.x599, pp: m.pp, dar: m.dar, at: nd.fetchedAt }; old[k] = old[k] ? { ilk: old[k].ilk, son: row } : { ilk: row, son: row }; }
       fs.writeFileSync(f, JSON.stringify(old));
-      report.push(`evet/evet: ${(nd.kgAll || []).length} maç tarandı, ${list.length} aday (arşiv olasılığı ≥%10)`);
+      report.push(`evet/evet: ${(nd.kgAll || []).length} maç tarandı, ${list.length} geniş aday, ${dar.length} daraltılmış (İY KG×2Y KG ≥%12)`);
     } catch (e) { report.push(`evet/evet: HATA ${e.message}`); }
     // Ayna fikstür (son 2 lig rakibi aynı, sırası ters): yalnız takip listesi, test edildi — sinyal DEĞİL
     try {

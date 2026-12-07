@@ -420,9 +420,9 @@ async function renderEvev() {
   const list = (j.matches || []).filter((m) => !m.esd || m.esd > now - 2 * 3600e3).slice(0, 80);
   const P = (x) => (x == null ? '—' : '%' + (x * 100).toFixed(1).replace('.', ','));
   const f2 = (x) => (x ? x.toFixed(2) : '-');
-  let h = `<div class="guyar"><b>Evet/Evet</b> = 1. yarıda <b>KG Var</b> ve 2. yarıda <b>KG Var</b> (iki takım her iki yarıda da gol atar).
-  Olasılık, Maçkolik arşivinde (2025/26 + bu sezon, ~33 bin iddaa oranlı maç) <b>KG Var ve 2,5 Üst oranı en yakın 400 maçın</b> kaç tanesinin Evet/Evet bittiğinden hesaplanır. Liste: olasılığı ≥%10 olanlar, en yüksekten.<br>
-  ⚠️ <b>Gerçekçi beklenti:</b> tüm maçlarda %6; bu listedeki maçlarda geçmiş testte <b>~%12</b> (yaklaşık 8 maçta 1). <b>Adil oran</b> = 1 / olasılık: Nesine'nin Evet/Evet oranı bunun <b>üstündeyse</b> değer olabilir, altındaysa yok. Kârlılık henüz kanıtlanmadı (piyasa oranı arşivde yok, bundan sonra kaydediliyor). Bahis önerisi değil.</div>`;
+  let h = `<div class="guyar"><b>Evet/Evet</b> = 1. yarıda <b>KG Var</b> ve 2. yarıda <b>KG Var</b> (iki takım her iki yarıda da gol atar).<br>
+  <b>Daraltılmış liste (08.12):</b> Nesine'nin <b>İY KG Var</b> ve <b>2. Yarı KG Var</b> oranlarından hesaplanan olasılıkların çarpımı <b>≥%12</b> olan maçlar, en yüksekten. Oranı olmayan maçta arşiv olasılığı ≥%13 aranır.<br>
+  ⚠️ <b>Gerçek sonuçlar (28.11–07.12, 170 maç):</b> eski geniş liste %7 tuttu (14'te 1). Bu filtreyi geçenler 51'de 9 (%18, ~6'da 1), geçemeyenler 118'de 0. Örneklem küçük ve eşik aynı veride seçildi; tutma oranı ileriye dönük izleniyor. 6 maçtan 5'i yine yatar. <b>Adil oran</b> = 1 / olasılık; Nesine Evet/Evet oranı bunun altındaysa değer yok. Bahis önerisi değil. (Geniş liste: ${j.genis || '-'} maç.)</div>`;
   if (!list.length) { out.innerHTML = h + '<div class="empty">Şu an aday yok (' + (j.taranan || 0) + ' maç tarandı).</div>'; return; }
   h += '<div class="glist">';
   for (const m of list) {
@@ -430,7 +430,7 @@ async function renderEvev() {
       <div class="gtop"><span class="gtime">${esc((m.d || '').slice(0, 5))} ${esc(m.t || '')}</span><span class="gbadge evev">EVET / EVET</span></div>
       <div class="gteams">${esc(m.home)} – ${esc(m.away)}</div>
       <div class="gleague">${esc(m.lig)}${m.ms ? ' · MS ' + m.ms.map(f2).join(' / ') : ''} · KG Var ${f2(m.kg[0])} · 2,5 Üst ${f2(m.ou[1])}</div>
-      <div class="gstats"><span>Evet/Evet <b>${P(m.p)}</b></span><span>adil oran <b>${m.adil}</b></span><span class="gsub">(arşivde en yakın 400 maç)</span></div>
+      <div class="gstats"><span>İY KG×2Y KG <b>${P(m.pp)}</b></span><span>adil oran <b>${m.pp ? (1 / m.pp).toFixed(2) : m.adil}</b></span><span class="gsub">(İY KG ${P(m.pIy)} · 2Y KG ${P(m.p2y)} · arşiv ${P(m.p)})</span></div>
     </div>`;
   }
   out.innerHTML = h + '</div>';
