@@ -58,6 +58,7 @@ copyOr('gollu.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('nesine-surpriz.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('evev.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('ayna.json', { fetchedAt: null, count: 0, matches: [] });
+copyOr('fikstur.json', { fetchedAt: null, count: 0, matches: [] });
 
 /* 5) index.html */
 let html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');

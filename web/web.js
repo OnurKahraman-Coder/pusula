@@ -466,7 +466,47 @@ async function renderAyna() {
   out.innerHTML = h + '</div>';
 }
 
+async function renderFikstur() {
+  const out = $('#golluOut');
+  if (!S.fikstur) {
+    out.innerHTML = '<div class="empty">Fikstür takibi yükleniyor…</div>';
+    try {
+      const r = await fetch('data/fikstur.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      S.fikstur = await r.json();
+    } catch (e) { out.innerHTML = '<div class="empty">Yüklenemedi: ' + esc(e.message || e) + '</div>'; return; }
+  }
+  const j = S.fikstur, today = addDays(0);
+  const list = (j.matches || []).filter((m) => m.date >= today);
+  const f2 = (x) => (x ? Number(x).toFixed(2) : '-');
+  const pc = (x) => (x == null ? '-' : '%' + (100 * x).toFixed(1).replace('.', ','));
+  const mc = (x) => `${dShort(x.d)} ${x.yer} ${esc(x.rakip)} İY ${esc(x.iy)} MS <b>${esc(x.ms)}</b> <small>(${esc(x.iyms)})</small>`;
+  let h = `<div class="guyar"><b>Fikstür takibi</b>: İY/MS oranı olan maçlarda iki takımın <b>son 10 sezon</b> dönüş (1/2 · 2/1) geçmişi, dönüşün geldiği <b>hafta</b> ve <b>önceki maç</b>, H2H, bu sezon <b>ortak rakip zinciri</b> (aynı skor ya da dönüş) ve skor yankısı.<br>
+  ⚠️ <b>Test sonucu (45.719 maç):</b> temel dönüş %4,97; son maçta dönüş %5,35, H2H dönüşü %5,31, aynı hafta %5,12, ortak rakip zinciri %5,79, skor yankısı %4,42. Hiçbiri anlamlı fark yaratmıyor. Sıralama oranın marjı temizlenmiş olasılığına göre. Takip listesidir, bahis önerisi değil.</div>`;
+  if (!list.length) { out.innerHTML = h + '<div class="empty">Şu an İY/MS oranlı, arşivde eşleşen maç yok.</div>'; return; }
+  h += '<div class="glist">';
+  for (const m of list.slice(0, 40)) {
+    const d = m.date === today ? 'Bugün ' + esc(m.t || '') : dShort(m.date) + ' ' + esc(m.t || '');
+    const tk = (t) => `<div><b>${esc(t.ad)}</b>: ${t.mac} maç, ${t.donus} dönüş (${pc(t.oran)}, ${t.cevirdi} çevirdi) · sıradaki hafta ${t.siradakiHafta}${t.sonMacDonus ? ' · <b>son maçı dönüş</b>' : ''}<br><small>dönüş haftaları: ${t.haftalar.map((w) => 'h' + w[0] + (w[1] > 1 ? '×' + w[1] : '')).join(', ') || '-'}</small>${t.donusler.map((x) => `<br><small>↳ ${esc(x.sezon)} h${x.hafta} ${mc(x.mac)} [${esc(x.sonuc)}] · önceki: ${x.onceki ? mc(x.onceki) : '-'}</small>`).join('')}</div>`;
+    const zin = m.zincir.map((z) => `<div><small>🔗 ${esc(z.rakip)}: ${mc(z.ev)} ‖ ${mc(z.dep)}${z.ayniSkor ? ' · <b>aynı skor</b>' : ''}${z.donus[0] || z.donus[1] ? ' · <b>dönüş</b>' : ''}</small></div>`).join('');
+    h += `<div class="gcard">
+      <div class="gtop"><span class="gtime">${d}</span><span class="gbadge don">1/2 ${pc(m.p12)} · 2/1 ${pc(m.p21)}</span></div>
+      <div class="gteams">${esc(m.homeName)} – ${esc(m.awayName)}</div>
+      <div class="gleague">${esc(m.lig)}${m.ms ? ' · MS ' + m.ms.map(f2).join(' / ') : ''} · 1/2 ${f2(m.o12)} · 2/1 ${f2(m.o21)}${m.marj != null ? ' · marj %' + Math.round(100 * m.marj) : ''}${m.skorYankisi ? ' · skor yankısı' : ''}</div>
+      <div class="gstats" style="display:block">${tk(m.takim.ev)}${tk(m.takim.dep)}
+        <div><small>H2H${m.h2hDonus ? ' (dönüş var)' : ''}: ${m.h2h.map(mc).join(' · ') || '-'}</small></div>${zin}</div>
+    </div>`;
+  }
+  out.innerHTML = h + '</div>';
+}
+
 function renderGollu(filter) {
+  if (filter === 'fikstur') {
+    S.gfilter = filter;
+    $$('#fnav button').forEach((b) => b.classList.toggle('on', b.dataset.f === filter));
+    renderFikstur();
+    return;
+  }
   if (filter === 'ayna') {
     S.gfilter = filter;
     $$('#fnav button').forEach((b) => b.classList.toggle('on', b.dataset.f === filter));

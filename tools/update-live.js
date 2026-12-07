@@ -212,7 +212,7 @@ async function main() {
         const [dd, mm, yy] = m.d.split('.');
         const io = iyms.get(m.id);
         up.push({ date: Number(yy + pad(mm) + pad(dd)), t: m.t, esd: m.esd, lg: db.teams[h].l, home: h, away: a,
-          nHome: m.home, nAway: m.away, ms: m.ms, o12: io ? io[2] : null, o21: io ? io[6] : null });
+          nHome: m.home, nAway: m.away, ligAd: m.lig, iyms: io || null, ms: m.ms, o12: io ? io[2] : null, o21: io ? io[6] : null });
       }
       for (const f of ['bulletin.json', 'bwin-fixtures.json']) {
         try {
@@ -226,6 +226,24 @@ async function main() {
       const list = AY.scan(db, up);
       fs.writeFileSync(path.join(DATA, 'ayna.json'), JSON.stringify({ fetchedAt: nd.fetchedAt, taranan: up.length, count: list.length, matches: list }));
       report.push(`ayna fikstür: ${up.length} yaklaşan maç tarandı, ${list.length} ayna`);
+      // Fikstür takibi (son 10 sezon dönüş geçmişi, hafta, önceki maç, H2H, ortak rakip zinciri) — takip, sinyal DEĞİL
+      try {
+        const FK = require('../lib/fikstur');
+        // ayna'nın "aynı lig" şartı yok (teams[].l takımın ilk ligi, terfi/düşmede yanıltır); genç/rezerv takımlar ana takımla karışmasın
+        const GENC = /\b(u\d{2}|ii|b|c|\(k\)|kadın|women|reserves?)\b/i;
+        const fkUp = [];
+        for (const m of nd.kgAll || []) {
+          const io = iyms.get(m.id);
+          if (!io || GENC.test(m.home) || GENC.test(m.away)) continue;
+          const h = FX.matchTeam(m.home, index), a = FX.matchTeam(m.away, index);
+          if (h == null || a == null || !db.teams[h] || !db.teams[a]) continue;
+          const [dd, mm, yy] = m.d.split('.');
+          fkUp.push({ date: Number(yy + pad(mm) + pad(dd)), t: m.t, home: h, away: a, nHome: m.home, nAway: m.away, ligAd: m.lig, iyms: io, ms: m.ms, o12: io[2], o21: io[6] });
+        }
+        const fk = FK.scan(db, fkUp);
+        fs.writeFileSync(path.join(DATA, 'fikstur.json'), JSON.stringify({ fetchedAt: nd.fetchedAt, count: fk.length, matches: fk }));
+        report.push(`fikstür takibi: ${fk.length} İY/MS oranlı maç`);
+      } catch (e) { report.push(`fikstür: HATA ${e.message}`); }
     } catch (e) { report.push(`ayna: HATA ${e.message}`); }
     delete nd.kgAll;
     fs.writeFileSync(path.join(DATA, 'nesine-surpriz.json'), JSON.stringify(nd));
