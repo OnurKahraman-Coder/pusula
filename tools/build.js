@@ -24,6 +24,7 @@ const LEAGUE_META = {
   E0: { name: 'İngiltere Premier Lig', country: 'İngiltere', tier: 1 },
   E1: { name: 'İngiltere Championship', country: 'İngiltere', tier: 2 },
   E2: { name: 'İngiltere League One', country: 'İngiltere', tier: 3 },
+  EC: { name: 'İngiltere Ulusal Lig', country: 'İngiltere', tier: 5 },
   D1: { name: 'Almanya Bundesliga', country: 'Almanya', tier: 1 },
   D2: { name: 'Almanya 2. Bundesliga', country: 'Almanya', tier: 2 },
   SP1: { name: 'İspanya La Liga', country: 'İspanya', tier: 1 },
