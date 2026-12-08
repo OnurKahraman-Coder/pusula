@@ -4,6 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const P = (x) => '%' + (100 * x).toFixed(1).replace('.', ',');
+  const BIR = (x) => (x > 0 ? (x >= 0.5 ? '' : `${Math.round(1 / x)} maçta 1`) : '');
   const SIRA = ['ust35', 'gol6', 'evev', 'iykg', 'd21', 'd12', 'iy22', 'ms22', 'ms33'];
   let ara = '';
   let J = null, aktif = 'hepsi';
@@ -22,14 +23,15 @@
     let h = `<div class="kutu gun"><div class="etk">${esc(v.ad)} · günün seçimi</div>
       <div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div>
       <div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div>
-      <div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>Tutma ihtimali<b>${P(g.p)}</b></div><div>Adil oran<b>${g.adil.toFixed(2)}</b></div><div>Taranan<b>${v.aday} maç</b></div></div>
+      <div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>Gerçekçi ihtimal<b>${P(g.p)}</b></div><div>Adil oran<b>${g.adil.toFixed(2)}</b></div><div>Taranan<b>${v.aday} maç</b></div></div>
+      ${g.pTarih != null ? `<div class="ek">📊 Oranın söylediği ${P(g.pPiyasa)} · geçmişte bu profildeki maçlar ${P(g.pTarih)} · birleşik ${P(g.p)}${BIR(g.p) ? ' (' + BIR(g.p) + ')' : ''}</div>` : ''}
       ${baglam(g.ek)}
       ${g.tabanUstu ? '' : `<div class="uyari">⚠️ Bugünün en iyisi bile gerçekçi alt sınırın (${P(v.taban)}) altında.</div>`}
       ${kr && kr.n ? `<div class="ek">🧾 Karne: ${kr.tuttu}/${kr.n} tuttu (beklenen ${kr.beklenen.toFixed(1)}) · getiri ${kr.getiri >= 0 ? '+' : ''}${kr.getiri.toFixed(1)} birim</div>` : ''}
     </div>`;
     if (v.liste.length > 1) {
       h += `<div class="kutu liste"><div class="etk">Sıradaki en olası ${v.liste.length - 1} maç</div>` + v.liste.slice(1).map((x) =>
-        `<div class="satir"><div>${esc(x.ev)} – ${esc(x.dep)}<div class="lig">${esc(x.saat)} · ${esc(x.lig)}</div></div><div class="sag"><b>${x.oran.toFixed(2)}</b><br>${P(x.p)}</div></div>`).join('') + '</div>';
+        `<div class="satir"><div>${esc(x.ev)} – ${esc(x.dep)}<div class="lig">${esc(x.saat)} · ${esc(x.lig)}</div></div><div class="sag"><b>${x.oran.toFixed(2)}</b><br>${P(x.p)}<div class="lig">oran ${P(x.pPiyasa != null ? x.pPiyasa : x.p)} · geçmiş ${x.pTarih != null ? P(x.pTarih) : '—'}</div></div></div>`).join('') + '</div>';
     }
     return h;
   }
@@ -79,7 +81,7 @@
     else if (aktif === 'kupon') h = kuponCiz();
     else if (aktif === 'hepsi') {
       const kp = (J.kuponlar || [])[0];
-      h = (kp ? `<div class="kutu gun" data-git="kupon"><div class="etk">🎟️ Günün kuponu · ${kp.bacak.length} maç · oran ${kp.oran.toLocaleString('tr-TR')}</div>${kp.bacak.map((b) => `<div class="lig" style="color:var(--yazi);margin-top:4px">${esc(b.ad)}: ${esc(b.ev)} – ${esc(b.dep)} <b>${b.oran.toFixed(2)}</b></div>`).join('')}</div>` : '') + SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>İhtimal<b>${P(g.p)}</b></div></div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
+      h = (kp ? `<div class="kutu gun" data-git="kupon"><div class="etk">🎟️ Günün kuponu · ${kp.bacak.length} maç · oran ${kp.oran.toLocaleString('tr-TR')}</div>${kp.bacak.map((b) => `<div class="lig" style="color:var(--yazi);margin-top:4px">${esc(b.ad)}: ${esc(b.ev)} – ${esc(b.dep)} <b>${b.oran.toFixed(2)}</b></div>`).join('')}</div>` : '') + SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>Gerçekçi<b>${P(g.p)}</b></div>${BIR(g.p) ? `<div>Sıklık<b>${BIR(g.p)}</b></div>` : ''}</div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
     } else h = kart(aktif, J.secim[aktif]);
     $('#icerik').innerHTML = h;
   }
@@ -99,8 +101,8 @@
     J = j;
     const d = new Date(j.fetchedAt);
     $('#zaman').textContent = `güncelleme ${d.toLocaleDateString('tr-TR')} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${j.taranan} maç`;
-    $('#not').innerHTML = `<b>Nasıl seçiliyor?</b> İddaa'nın resmi bülteninde önümüzdeki 24 saatin bütün futbol maçları taranır. Her seçenek için oranın ima ettiği ihtimal (marj temizlenmiş) hesaplanır ve en yüksek olan "günün seçimi" olur. Fikstür, benzer maç, arşiv modeli ve takım eğilimi testlerinde hiçbiri piyasadan iyi tahmin etmedi; bu yüzden takım geçmişi yalnızca bağlam olarak gösterilir.<br>
-      <b>Gerçekçi beklenti:</b> Bu seçeneklerin hiçbiri %70'e ulaşmaz. En iyi maçta bile 3.5 Üst ~%55–60, İY KG ~%30–35, Evet/Evet ~%13–15, 6+ ~%15–25, 2/1 ve 1/2 ~%4, MS 2-2 ~%8, MS 3-3 ~%3, İY 2-2 ~%2,5 tutar. Oranlarda %6–30 marj olduğu için uzun vadede kâr kanıtlanmış değildir. Bahis önerisi değildir.`;
+    $('#not').innerHTML = `<b>Nasıl seçiliyor?</b> İddaa'nın resmi bülteninde önümüzdeki 24 saatin bütün futbol maçları taranır. Her maç için iki ihtimal hesaplanır: <b>oranın söylediği</b> (marj temizlenmiş) ve <b>geçmişin söylediği</b> — o maçın 1X2 ve 2.5 gol oranı profiline benzeyen geçmiş maçlarda (49.139 maç, 2019+) bu sonucun gerçekte ne sıklıkla geldiği; formül tahmini değil, gerçekleşmiş oran (2024+ döneminde sınandı). İkisi birleştirilip <b>gerçekçi ihtimal</b> bulunur ve sıralama buna göre yapılır; böylece oranın sürprizleri şişirmesi düzeltilir. Fikstür, H2H, takım eğilimi ve lig dönüş geçmişi test edildi, tahmini iyileştirmedi; takım geçmişi yalnızca bağlam olarak gösterilir.<br>
+      <b>Gerçekçi beklenti:</b> Bu seçeneklerin hiçbiri %70'e ulaşmaz. Geçmişte en iyi %5'lik maç grubunda gerçekleşen oranlar (2022+): 3.5 Üst %49, 6+ %16, İY KG %26, Evet/Evet %8,4, 2/1 %4,3, 1/2 %3,5, MS 2-2 %8,5, MS 3-3 %2,0, İY 2-2 %1,3. Oranın söylediği bunun üstündeyse fark çoğunlukla marjın sürprizlere yüklenmesidir. Oranlarda %6–30 marj olduğu için uzun vadede kâr kanıtlanmış değildir. Bahis önerisi değildir.`;
     ciz();
   }).catch((e) => { $('#icerik').innerHTML = `<div class="bos">Veri yüklenemedi: ${esc(e.message || e)}</div>`; });
 })();
