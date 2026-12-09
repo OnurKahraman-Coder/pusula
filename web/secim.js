@@ -7,7 +7,7 @@
   const BIR = (x) => (x > 0 ? (x >= 0.5 ? '' : `${Math.round(1 / x)} maçta 1`) : '');
   const SIRA = ['ust35', 'gol6', 'evev', 'iykg', 'd21', 'd12', 'iy22', 'ms22', 'ms33'];
   let ara = '';
-  let J = null, aktif = 'hepsi';
+  let J = null, aktif = 'hepsi', menuAcik = false;
 
   function baglam(e) {
     if (!e) return '';
@@ -72,29 +72,83 @@
     return h + `<div class="not">Kural: her gün 1 kupon, 2–4 maç; her maç farklı bir seçenekten ve farklı bir karşılaşmadan. Maçlar, o seçeneğin gerçekçi alt sınırına göre en güçlü olanlardan seçilir. Kupon ilk maç başlayınca kilitlenir, sonuç otomatik işlenir. Sonucu bulunamayan maç iddaa'daki gibi oran 1 sayılır. Para yatırılmaz, takip amaçlıdır.</div>`;
   }
 
+  /* ---- Oran arama: verilen MS 1-X-2'ye yakın geçmiş maçlar (yalnız Maçkolik/iddaa oran arşivi) ---- */
+  const KOVA = {};
+  let oa = { q: ['', '', ''], sonuc: null, yuk: false };
+  const kova = (b) => KOVA[b] || (KOVA[b] = fetch(`data/oran/b${b}.json`).then((r) => (r.ok ? r.json() : { a: [], r: [] })).catch(() => ({ a: [], r: [] })));
+  const sn = (a, b) => (a > b ? '1' : a === b ? 'X' : '2');
+  async function oranAra() {
+    const q = oa.q.map((x) => parseFloat(String(x).replace(',', '.')));
+    if (q.some((x) => !(x > 1))) { oa.sonuc = { hata: 'Üç oranı da girin (ör. 1,96 · 2,62 · 2,80).' }; return ciz(); }
+    oa.yuk = true; ciz();
+    const T = 10, Q = q.map((x) => Math.round(x * 100));
+    const bs = []; for (let b = Math.floor((q[0] - 0.1) * 10 + 1e-9); b <= Math.floor((q[0] + 0.1) * 10 + 1e-9); b++) bs.push(Math.min(Math.max(b, 10), 100));
+    const dosyalar = await Promise.all([...new Set(bs)].map(kova));
+    const L = [];
+    for (const f of dosyalar) for (const r of f.r) {
+      const fark = [Math.abs(r[0] - Q[0]), Math.abs(r[1] - Q[1]), Math.abs(r[2] - Q[2])];
+      const esit = fark.filter((x) => x === 0).length;
+      if (esit && fark.every((x) => x <= T)) L.push({ r, a: f.a, esit, uz: fark[0] + fark[1] + fark[2] });
+    }
+    L.sort((x, y) => y.esit - x.esit || x.uz - y.uz || y.r[7] - x.r[7]);
+    const n = L.length, say = (f) => L.filter(f).length;
+    oa.sonuc = n ? { n, liste: L.slice(0, 20),
+      ms1: say((x) => x.r[3] > x.r[4]), msx: say((x) => x.r[3] === x.r[4]), ms2: say((x) => x.r[3] < x.r[4]),
+      ust: say((x) => x.r[3] + x.r[4] > 2), kg: say((x) => x.r[3] > 0 && x.r[4] > 0) } : { n: 0 };
+    oa.yuk = false; ciz();
+  }
+  function oranAraCiz() {
+    const inp = (i, ph) => `<input class="oa" data-i="${i}" inputmode="decimal" value="${esc(oa.q[i])}" placeholder="${ph}" style="width:100%;padding:9px 6px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);font-size:16px;text-align:center">`;
+    let h = `<div class="kutu" id="oranara"><div class="etk">🔎 Oran arama</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:8px;align-items:end">
+        <label class="lig">MS 1${inp(0, '1,96')}</label><label class="lig">MS X${inp(1, '2,62')}</label><label class="lig">MS 2${inp(2, '2,80')}</label>
+        <button id="oa-btn" style="padding:10px 14px;border-radius:10px;border:0;background:var(--vurgu);color:#111;font-weight:700;font-size:15px">Ara</button></div>`;
+    const s = oa.sonuc;
+    if (oa.yuk) h += '<div class="ek">aranıyor…</div>';
+    else if (s && s.hata) h += `<div class="uyari">${esc(s.hata)}</div>`;
+    else if (s && !s.n) h += '<div class="ek">Bu oranlara yakın geçmiş maç bulunamadı (en az bir oran birebir aynı, diğerleri ±0,10).</div>';
+    else if (s) {
+      const yz = (k) => P(k / s.n);
+      h += `<div class="ek">${s.n} geçmiş maç · en az bir oran birebir aynı, diğer ikisi ±0,10</div>
+        <table style="margin-top:6px"><tr><th>MS 1</th><th>MS X</th><th>MS 2</th><th>2,5 Alt</th><th>2,5 Üst</th><th>KG Var</th></tr>
+        <tr><td><b>${yz(s.ms1)}</b></td><td><b>${yz(s.msx)}</b></td><td><b>${yz(s.ms2)}</b></td><td><b>${yz(s.n - s.ust)}</b></td><td><b>${yz(s.ust)}</b></td><td><b>${yz(s.kg)}</b></td></tr></table>
+        <div class="etk" style="margin-top:10px">En yakın ${s.liste.length} maç</div><table>` +
+        s.liste.map(({ r, a }) => { const d = String(r[7]); const iy = r[5] >= 0 ? `${r[5]}-${r[6]}` : '–';
+          return `<tr><td class="lig">${d.slice(6)}.${d.slice(4, 6)}.${d.slice(2, 4)}</td><td>${esc(a[r[8]])} – ${esc(a[r[9]])}<div class="lig">${esc(a[r[10]])} · ${(r[0] / 100).toFixed(2)} ${(r[1] / 100).toFixed(2)} ${(r[2] / 100).toFixed(2)}</div></td><td style="white-space:nowrap">İY ${iy}<br><b>MS ${r[3]}-${r[4]}</b></td><td>${r[5] >= 0 ? sn(r[5], r[6]) + '/' : ''}${sn(r[3], r[4])}</td></tr>`; }).join('') + '</table>';
+    }
+    return h + `<div class="not" style="margin-top:6px">Kaynak yalnız Maçkolik/Nesine iddaa oranları arşivi (2020+). Geçmiş dağılımdır, tahmin değildir.</div></div>`;
+  }
+
   function ciz() {
     const sek = [['hepsi', 'Günün seçimleri']].concat(SIRA.map((k) => [k, J.secim[k] ? J.secim[k].ad : k])).concat([['kupon', '🎟️ Kupon'], ['fikstur', '📋 Fikstür'], ['karne', '🧾 Karne']]);
-    $('#sek').innerHTML = sek.map(([k, a]) => `<button data-k="${k}" class="${k === aktif ? 'on' : ''}">${esc(a)}</button>`).join('');
+    const akAd = (sek.find(([k]) => k === aktif) || sek[0])[1];
+    $('#sek').innerHTML = `<button id="menu-btn" class="on" style="width:100%;text-align:left;display:flex;justify-content:space-between">☰ ${esc(akAd)}<span>${menuAcik ? '▴' : '▾'}</span></button>` +
+      (menuAcik ? `<div class="menu">${sek.map(([k, a]) => `<button data-k="${k}" class="${k === aktif ? 'sec' : ''}">${esc(a)}</button>`).join('')}</div>` : '');
     let h = '';
     if (aktif === 'karne') h = karneTablo();
     else if (aktif === 'fikstur') h = fiksturCiz();
     else if (aktif === 'kupon') h = kuponCiz();
     else if (aktif === 'hepsi') {
       const kp = (J.kuponlar || [])[0];
-      h = (kp ? `<div class="kutu gun" data-git="kupon"><div class="etk">🎟️ Günün kuponu · ${kp.bacak.length} maç · oran ${kp.oran.toLocaleString('tr-TR')}</div>${kp.bacak.map((b) => `<div class="lig" style="color:var(--yazi);margin-top:4px">${esc(b.ad)}: ${esc(b.ev)} – ${esc(b.dep)} <b>${b.oran.toFixed(2)}</b></div>`).join('')}</div>` : '') + SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>Gerçekçi<b>${P(g.p)}</b></div>${BIR(g.p) ? `<div>Sıklık<b>${BIR(g.p)}</b></div>` : ''}</div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
+      h = oranAraCiz() + (kp ? `<div class="kutu gun" data-git="kupon"><div class="etk">🎟️ Günün kuponu · ${kp.bacak.length} maç · oran ${kp.oran.toLocaleString('tr-TR')}</div>${kp.bacak.map((b) => `<div class="lig" style="color:var(--yazi);margin-top:4px">${esc(b.ad)}: ${esc(b.ev)} – ${esc(b.dep)} <b>${b.oran.toFixed(2)}</b></div>`).join('')}</div>` : '') + SIRA.map((k) => { const v = J.secim[k]; const g = v && v.liste[0]; if (!g) return ''; return `<div class="kutu ${g.tabanUstu ? 'gun' : ''}" data-git="${k}"><div class="etk">${esc(v.ad)}</div><div class="mac">${esc(g.ev)} – ${esc(g.dep)}</div><div class="lig">${esc(g.saat)} · ${esc(g.lig)}</div><div class="sayi"><div>Oran<b>${g.oran.toFixed(2)}</b></div><div>Gerçekçi<b>${P(g.p)}</b></div>${BIR(g.p) ? `<div>Sıklık<b>${BIR(g.p)}</b></div>` : ''}</div></div>`; }).join('') || '<div class="bos">Önümüzdeki 24 saatte oranı açık maç yok.</div>';
     } else h = kart(aktif, J.secim[aktif]);
     $('#icerik').innerHTML = h;
   }
 
   document.addEventListener('input', (e) => {
+    if (e.target.classList.contains('oa')) { oa.q[+e.target.dataset.i] = e.target.value; return; }
     if (e.target.id !== 'ara') return;
     ara = e.target.value.toLocaleLowerCase('tr'); const pos = e.target.selectionStart; ciz();
     const i = $('#ara'); if (i) { i.focus(); i.setSelectionRange(pos, pos); }
   });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('oa')) oranAra(); });
   document.addEventListener('click', (e) => {
+    if (e.target.closest('#oa-btn')) { oranAra(); return; }
+    if (e.target.closest('#menu-btn')) { menuAcik = !menuAcik; ciz(); return; }
+    if (e.target.closest('#oranara')) return;
     const b = e.target.closest('[data-k],[data-git]');
-    if (!b) return;
-    aktif = b.dataset.k || b.dataset.git; ciz(); window.scrollTo(0, 0);
+    if (!b) { if (menuAcik && !e.target.closest('#sek')) { menuAcik = false; ciz(); } return; }
+    aktif = b.dataset.k || b.dataset.git; menuAcik = false; ciz(); window.scrollTo(0, 0);
   });
 
   fetch('data/secim.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {

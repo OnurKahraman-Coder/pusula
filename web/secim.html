@@ -15,9 +15,12 @@
   header { display:flex; align-items:baseline; gap:10px; margin:4px 0 10px; }
   header h1 { font-size:20px; margin:0; letter-spacing:.5px; } header h1 b { color:var(--vurgu); }
   header small { color:var(--soluk); }
-  .sek { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; }
-  .sek button { flex:0 0 auto; background:var(--kart); color:var(--yazi); border:1px solid var(--cizgi); border-radius:18px; padding:7px 12px; font-size:14px; }
+  .sek { position:relative; margin-bottom:8px; }
+  .sek button { background:var(--kart); color:var(--yazi); border:1px solid var(--cizgi); border-radius:12px; padding:9px 12px; font-size:15px; }
   .sek button.on { background:var(--vurgu); color:#111; border-color:var(--vurgu); font-weight:600; }
+  .sek .menu { position:absolute; z-index:5; left:0; right:0; top:44px; background:var(--kart); border:1px solid var(--cizgi); border-radius:12px; padding:4px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .sek .menu button { display:block; width:100%; text-align:left; border:0; border-radius:8px; background:transparent; }
+  .sek .menu button.sec { color:var(--vurgu); font-weight:600; }
   .kutu { background:var(--kart); border:1px solid var(--cizgi); border-radius:12px; padding:12px; margin-bottom:10px; }
   .gun { border-color:var(--vurgu); }
   .etk { font-size:12px; color:var(--soluk); text-transform:uppercase; letter-spacing:.6px; }

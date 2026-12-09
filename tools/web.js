@@ -60,6 +60,8 @@ copyOr('evev.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('ayna.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('fikstur.json', { fetchedAt: null, count: 0, matches: [] });
 copyOr('secim.json', { fetchedAt: null, taranan: 0, secim: {}, karne: {} });
+// oran arama arşivi (tools/oran-arsiv.py üretir; yalnız Maçkolik/iddaa oranları)
+if (fs.existsSync(path.join(DATA, 'oran'))) fs.cpSync(path.join(DATA, 'oran'), path.join(OUT, 'data', 'oran'), { recursive: true });
 
 /* 5) index.html */
 let html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
