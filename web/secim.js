@@ -50,11 +50,18 @@
     const L = (J.fikstur || []).filter((m) => !ara || (m.ev + ' ' + m.dep + ' ' + m.lig).toLocaleLowerCase('tr').includes(ara));
     const sk = (d) => (d ? d.map((x, i) => `${i === 0 ? '<b>' : ''}${esc(x.s)}${i === 0 ? '</b>' : ''} <span class="lig">${P(x.p)}</span>`).join(' · ') : '—');
     return `<input id="ara" value="${esc(ara)}" placeholder="Takım ya da lig ara…" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:15px;margin-bottom:8px">` +
-      (L.length ? L.map((m) => `<div class="kutu"><div class="mac" style="font-size:15.5px">${esc(m.ev)} – ${esc(m.dep)}</div><div class="lig">${esc(m.saat)} · ${esc(m.lig)}</div>
-        <div class="ek" style="color:var(--yazi)">İY en olası: ${sk(m.iy)}</div>
-        <div class="ek" style="color:var(--yazi)">MS en olası: ${sk(m.ms)}</div>
-        ${m.iyms ? `<div class="ek">İY + MS birlikte: ${sk(m.iyms)}</div>` : ''}</div>`).join('') : '<div class="bos">Eşleşen maç yok.</div>') +
-      `<div class="not">Skor ihtimalleri iddaa'nın İY Skoru, Maç Skoru ve İY/MS Skorları oranlarından (marj temizlenmiş) hesaplanır. En olası skor bile genellikle %8–12 (MS) ve %15–30 (İY) civarındadır.</div>`;
+      `<div class="ek" style="margin:0 0 8px">${L.length} maç · önümüzdeki 24 saat, iddaa bülteninin tamamı</div>` +
+      (L.length ? L.map((m) => {
+        const o = m.o || {}, g = m.gecmis, f = (v) => (v ? v.map((x) => x.toFixed(2)) : ['–', '–', '–']);
+        const ms = f(o.ms), cs = f(o.cs), au = f(o.au), kg = f(o.kg);
+        const tab = `<table style="margin-top:6px;font-size:13px;text-align:center"><tr><th>1</th><th>X</th><th>2</th><th>1-X</th><th>1-2</th><th>X-2</th><th>2,5A</th><th>2,5Ü</th><th>KG V</th><th>KG Y</th></tr>
+          <tr><td><b>${ms[0]}</b></td><td><b>${ms[1]}</b></td><td><b>${ms[2]}</b></td><td>${cs[0]}</td><td>${cs[1]}</td><td>${cs[2]}</td><td>${au[0]}</td><td>${au[1]}</td><td>${kg[0]}</td><td>${kg[1]}</td></tr></table>`;
+        const gs = g && g.n ? `<div class="ek" style="color:var(--yazi)">📚 Aynı oranlı ${g.n} geçmiş maç: MS 1 <b>${P(g.ms1)}</b> · X <b>${P(g.msx)}</b> · 2 <b>${P(g.ms2)}</b> · 2,5 Üst <b>${P(g.ust)}</b> · KG Var <b>${P(g.kg)}</b></div>`
+          : (o.ms ? '<div class="ek">📚 Bu oranlarla geçmişte maç yok.</div>' : '');
+        return `<div class="kutu"><div class="mac" style="font-size:15.5px">${esc(m.ev)} – ${esc(m.dep)}</div><div class="lig">${esc(m.saat)} · ${esc(m.lig)}</div>${tab}${gs}
+          ${m.iy ? `<div class="ek">İY en olası: ${sk(m.iy)}</div>` : ''}${m.ms ? `<div class="ek">MS en olası: ${sk(m.ms)}</div>` : ''}${m.iyms ? `<div class="ek">İY + MS birlikte: ${sk(m.iyms)}</div>` : ''}</div>`;
+      }).join('') : '<div class="bos">Eşleşen maç yok.</div>') +
+      `<div class="not">Oranlar iddaa resmi bülteninden. "Aynı oranlı geçmiş maç": en az bir MS oranı birebir aynı, diğer ikisi ±0,10 olan maçlar (Maçkolik iddaa arşivi, 2020+); geçmiş dağılımdır, tahmin değildir. Skor ihtimalleri iddaa'nın skor oranlarından (marj temizlenmiş) hesaplanır.</div>`;
   }
 
   function kuponCiz() {
