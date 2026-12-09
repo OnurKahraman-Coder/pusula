@@ -2,7 +2,7 @@ name: Veriyi guncelle ve yayinla
 
 on:
   schedule:
-    - cron: '17 */3 * * *'   # 3 saatte bir (UTC)
+    - cron: '0 5,9,15,21 * * *'   # Türkiye saatiyle 08:00 · 12:00 · 18:00 · 00:00 (UTC+3)
   workflow_dispatch: {}       # Actions sekmesinden elle calistirma
   push:
     branches: [main]
@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Oran arşivi (Maçkolik iddaa programı, son 4 gün)
+        run: node tools/oran-gunluk.js 4 || echo "oran arşivi güncellenemedi (önceki veri korunur)"
+
       - name: Veriyi indir ve derle (bwin)
         run: node tools/update-live.js
 
@@ -43,7 +46,7 @@ jobs:
         run: |
           git config user.name  "pusula-bot"
           git config user.email "pusula-bot@users.noreply.github.com"
-          git add data/raw data/bwin-fixtures.json data/bulletin.json data/nesine data/nesine-surpriz.json data/evev.json data/evev-kayit data/ayna.json
+          git add data/raw data/bwin-fixtures.json data/bulletin.json data/nesine data/nesine-surpriz.json data/evev.json data/evev-kayit data/ayna.json data/oran data/oran-gunluk
           if git diff --cached --quiet; then
             echo "degisiklik yok"
           else
