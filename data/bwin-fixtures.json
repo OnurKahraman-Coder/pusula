@@ -1,1 +1,1 @@
-{"fetchedAt":"2026-12-14T22:01:10.434Z","source":"football-data.co.uk","count":0,"bwinCount":0,"stale":true,"matches":[]}
+{"fetchedAt":"2026-12-16T00:58:57.069Z","source":"football-data.co.uk","count":1,"bwinCount":1,"stale":false,"matches":[{"league":"G1","leagueId":8,"leagueName":"Yunanistan Süper Lig","country":"Yunanistan","date":20261216,"time":"20:00","homeName":"Atromitos","awayName":"AEK","home":367,"away":368,"h":5.5,"d":4.4,"a":1.51,"o":1.7,"u":2.1,"oddsSource":"bwin"}]}
